@@ -69,7 +69,9 @@
     "examples/06-secure-sum/package.json",
     "examples/README.md",
     "scripts/check-public.mjs",
-    "scripts/public-files.json"
+    "scripts/check-wheel.py",
+    "scripts/public-files.json",
+    "scripts/reviewed.json"
   ],
   "images": {},
   "packages": {
