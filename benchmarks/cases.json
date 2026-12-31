@@ -1,0 +1,132 @@
+[
+  {
+    "id": "order-01",
+    "action": "exchange.order-limit.v1",
+    "inputs": [
+      "17",
+      "25",
+      "20"
+    ],
+    "expected": true
+  },
+  {
+    "id": "order-02",
+    "action": "exchange.order-limit.v1",
+    "inputs": [
+      "26",
+      "25",
+      "30"
+    ],
+    "expected": false
+  },
+  {
+    "id": "order-03",
+    "action": "exchange.order-limit.v1",
+    "inputs": [
+      "21",
+      "25",
+      "20"
+    ],
+    "expected": false
+  },
+  {
+    "id": "order-04",
+    "action": "exchange.order-limit.v1",
+    "inputs": [
+      "0",
+      "25",
+      "20"
+    ],
+    "expected": false
+  },
+  {
+    "id": "borrow-05",
+    "action": "lending.borrow-limit.v1",
+    "inputs": [
+      "25",
+      "25",
+      "25"
+    ],
+    "expected": true
+  },
+  {
+    "id": "borrow-06",
+    "action": "lending.borrow-limit.v1",
+    "inputs": [
+      "30",
+      "25",
+      "40"
+    ],
+    "expected": false
+  },
+  {
+    "id": "borrow-07",
+    "action": "lending.borrow-limit.v1",
+    "inputs": [
+      "18446744073709551615",
+      "18446744073709551615",
+      "18446744073709551615"
+    ],
+    "expected": true
+  },
+  {
+    "id": "order-08",
+    "action": "exchange.order-limit.v1",
+    "inputs": [
+      "947763",
+      "947763",
+      "947764"
+    ],
+    "expected": true
+  },
+  {
+    "id": "order-09",
+    "action": "exchange.order-limit.v1",
+    "inputs": [
+      "947763",
+      "947762",
+      "947763"
+    ],
+    "expected": false
+  },
+  {
+    "id": "order-10",
+    "action": "exchange.order-limit.v1",
+    "inputs": [
+      "947763",
+      "947764",
+      "947762"
+    ],
+    "expected": false
+  },
+  {
+    "id": "borrow-11",
+    "action": "lending.borrow-limit.v1",
+    "inputs": [
+      "825904",
+      "825905",
+      "825904"
+    ],
+    "expected": true
+  },
+  {
+    "id": "borrow-12",
+    "action": "lending.borrow-limit.v1",
+    "inputs": [
+      "825905",
+      "825904",
+      "825906"
+    ],
+    "expected": false
+  },
+  {
+    "id": "borrow-13",
+    "action": "lending.borrow-limit.v1",
+    "inputs": [
+      "825905",
+      "825905",
+      "825906"
+    ],
+    "expected": true
+  }
+]

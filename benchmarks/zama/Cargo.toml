@@ -1,0 +1,11 @@
+[package]
+name = "aura-tfhe-reference"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+tfhe = { version = "=1.9.0", default-features = false, features = ["integer"] }
+
+[profile.release]
+codegen-units = 32

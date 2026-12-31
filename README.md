@@ -1,20 +1,31 @@
-# Aura FHE SDK
+# AURA FHE SDK
 
-> **Synthetic inputs only.** The service receives plaintext for encryption and can return decrypted results. Use an isolated test server you control. Use verified TLS for remote connections. These examples require a compatible server and do not establish private key custody or production confidentiality.
+Build a client for the AURA coprocessor and check the results of encrypted financial decisions.
 
-HTTP clients for the Aura FHE coprocessor.
+**Developer preview** · TypeScript · Go · Python · CLI
 
-This repo is SDK-only: TypeScript, Go, Python, and CLI clients that all speak
-the same HTTPS+JSON protocol.
+[Quickstart](docs/QUICKSTART.md) · [Protocol](docs/PROTOCOL.md) · [Decision tests](benchmarks) · [Security](SECURITY.md) · [MCP adapter](https://github.com/aurafhe-official/mcp)
 
-> Start with [WALKTHROUGH](docs/WALKTHROUGH.md), then keep
-> [QUICKSTART](docs/QUICKSTART.md) open beside your editor.
+> **Use synthetic data only.** The HTTP clients send plaintext to the server for encryption and request decryption from the service. Use an isolated test server with verified TLS. These examples cannot establish client-only custody or production confidentiality.
 
----
+## Start with a check you can reproduce
 
-## Quickstart from source
+```sh
+python3 benchmarks/run.py validate
+```
 
-Use a reviewed checkout of this repository. Run each setup block from the repository root in a clean environment. The package names below identify local modules. Public registry availability is unconfirmed. For the release checks, see [PUBLIC-RELEASE.md](PUBLIC-RELEASE.md).
+This offline command checks the 13 expected decisions. No server, funding or credentials are required. For real encrypted execution on a local CPU, follow the [TFHE-rs reference instructions](benchmarks/README.md). The AURA engine requires a separate approved owner integration.
+
+| Integration | What this checkout provides |
+| --- | --- |
+| Exchange order checks | Seven decision cases covering balance and order limits |
+| Lending checks | Six cases covering remaining credit, policy caps and unsigned 64-bit boundaries |
+| HTTP integration | Typed clients and a CLI for a compatible service |
+| [AURA Compute](https://compute.afhe.io) | Recorded sandbox examples with no financial settlement |
+
+## Choose a client
+
+Run setup commands from a clean checkout. Use a compatible test server for the network examples. Keep keys and engine binaries out of the repository. See [release checks](PUBLIC-RELEASE.md) before contributing.
 
 ### TypeScript
 
@@ -102,24 +113,6 @@ All clients expose the same protocol surface in language-idiomatic form.
 
 ---
 
-## Recommended keygen profile
-
-Use the same profile everywhere unless your deployment team tells you otherwise:
-
-```json
-{
-  "m": 2,
-  "n": 4,
-  "q": 2147483647,
-  "p": 512,
-  "delta": 0.001
-}
-```
-
-Full details: [docs/KEY_MANAGEMENT.md](docs/KEY_MANAGEMENT.md)
-
----
-
 ## Repository layout
 
 ```text
@@ -143,14 +136,13 @@ docs/
   PROTOCOL.md
   KEY_MANAGEMENT.md
   ARCHITECTURE.md
-  SECURITY.md
 ```
 
 ---
 
 ## Running against a server
 
-Point the SDK at any compatible Aura FHE coprocessor:
+Point the SDK at an isolated test service you control.
 
 - local default: `https://localhost:8443`
 - override with `AFHE_API_URL`
@@ -168,7 +160,7 @@ Point the SDK at any compatible Aura FHE coprocessor:
 
 - Docs: [docs.afhe.io](https://docs.afhe.io)
 - Project: [afhe.io](https://afhe.io)
-- Issues: [github.com/aurafhe/fhe-client/issues](https://github.com/aurafhe/fhe-client/issues)
+- Issues: [github.com/genevaprojects/aura-sdk/issues](https://github.com/genevaprojects/aura-sdk/issues)
 
 ## License
 

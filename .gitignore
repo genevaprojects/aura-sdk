@@ -81,3 +81,8 @@ private/
 skb
 pkb
 dictb
+
+# Local benchmark outputs
+/benchmarks/zama/target/
+/benchmarks/*-run.json
+/benchmarks/*.log
