@@ -1,10 +1,13 @@
 # aura-fhe — Python client
 
+> **Synthetic inputs only.** The service receives plaintext for encryption and can return decrypted results. Use an isolated test server you control. Use verified TLS for remote connections. These examples require a compatible server and do not establish private key custody or production confidentiality.
+
 Standard library only. Single import. Works against any server that speaks the
 Aura FHE protocol (`docs/PROTOCOL.md`).
 
 ```bash
-pip install aura-fhe
+# From a reviewed repository checkout, at its root
+python -m pip install ./clients/python
 ```
 
 ```python
@@ -21,7 +24,7 @@ print(fhe.decrypt_int(fhe.add_int(a, b)))    # "42"
 | Arg | Default | Notes |
 |---|---|---|
 | `base_url` | `$AFHE_API_URL` or `https://localhost:8443` | Server URL |
-| `insecure_tls` | `True` iff host is localhost | Pass `True` to accept self-signed certs on other hosts |
+| `insecure_tls` | `True` iff host is localhost | Localhost only |
 | `auto_load` | `True` | Server-side `POST /load` with the standard key paths |
 | `keys` | `{"skb": "file/skb", "pkb": "file/pkb", "dictb": "file/dictb"}` | Override individual paths |
 | `health_check` | `True` | Probe `GET /health` before returning |

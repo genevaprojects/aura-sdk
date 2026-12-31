@@ -1,5 +1,7 @@
 # Aura FHE SDK
 
+> **Synthetic inputs only.** The service receives plaintext for encryption and can return decrypted results. Use an isolated test server you control. Use verified TLS for remote connections. These examples require a compatible server and do not establish private key custody or production confidentiality.
+
 HTTP clients for the Aura FHE coprocessor.
 
 This repo is SDK-only: TypeScript, Go, Python, and CLI clients that all speak
@@ -10,12 +12,17 @@ the same HTTPS+JSON protocol.
 
 ---
 
-## Quickstart
+## Quickstart from source
+
+Use a reviewed checkout of this repository. Run each setup block from the repository root in a clean environment. The package names below identify local modules. Public registry availability is unconfirmed. For the release checks, see [PUBLIC-RELEASE.md](PUBLIC-RELEASE.md).
 
 ### TypeScript
 
 ```bash
-npm install @aura/fhe-client
+# From a reviewed repository checkout, at its root
+(cd clients/typescript && npm ci --ignore-scripts && npm run build)
+# Install into a separate Node project using the absolute path to the built clients/typescript directory.
+node -e "console.log(typeof require('./clients/typescript').connect)"
 ```
 
 ```ts
@@ -32,7 +39,10 @@ console.log(await fhe.decryptInt(sum)) // "42"
 ### Go
 
 ```bash
-go get github.com/aurafhe/fhe-client/clients/go
+# From a reviewed repository checkout, at its root
+(cd clients/go && go build ./...)
+# The example module uses this local checkout.
+(cd examples/02-hello-fhe-go && go build -o /dev/null .)
 ```
 
 ```go
@@ -50,7 +60,8 @@ fmt.Println(pt) // "42"
 ### Python
 
 ```bash
-pip install aura-fhe
+# From a reviewed repository checkout, at its root
+python -m pip install ./clients/python
 ```
 
 ```python
@@ -66,7 +77,11 @@ print(fhe.decrypt_int(fhe.add_int(a, b)))  # "42"
 ### CLI
 
 ```bash
-npm install -g @aura/fhe-cli
+# From a reviewed repository checkout, at its root
+(cd clients/typescript && npm ci --ignore-scripts && npm run build)
+(cd clients/cli && npm install --ignore-scripts --no-save --package-lock=false ../typescript)
+fhe() { node clients/cli/bin/fhe.js "$@"; }
+fhe --help
 fhe connect
 fhe enc int 25 > a.ct
 fhe enc int 17 > b.ct

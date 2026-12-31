@@ -65,6 +65,11 @@ class LoadOptions:
 # ---------------------------------------------------------------------------
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 @dataclass
 class AfheClient:
     base_url: str
@@ -74,6 +79,13 @@ class AfheClient:
 
     def __post_init__(self) -> None:
         self.base_url = self.base_url.rstrip("/")
+        endpoint = urlparse(self.base_url)
+        if (endpoint.scheme != "https" or not endpoint.hostname or endpoint.username is not None
+                or endpoint.query or endpoint.fragment or "\\" in endpoint.netloc):
+            raise ValueError("Use an HTTPS endpoint without credentials, query or fragment")
+        if self.insecure_tls and not _is_localhost(self.base_url):
+            raise ValueError("TLS verification is required for remote endpoints")
+        self._endpoint = self.base_url
         if self.insecure_tls:
             self._ctx = ssl.create_default_context()
             self._ctx.check_hostname = False
@@ -84,7 +96,7 @@ class AfheClient:
     # ---- low-level ---------------------------------------------------------
 
     def _request(self, method: str, path: str, body: Optional[dict] = None) -> Any:
-        url = f"{self.base_url}{path}"
+        url = f"{self._endpoint}{path}"
         data: Optional[bytes] = None
         req_headers = {"Accept": "application/json", **self.headers}
         if body is not None:
@@ -93,7 +105,10 @@ class AfheClient:
 
         req = urllib.request.Request(url=url, data=data, method=method, headers=req_headers)
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout, context=self._ctx) as resp:
+            opener = urllib.request.build_opener(
+                _NoRedirect(), urllib.request.HTTPSHandler(context=self._ctx)
+            )
+            with opener.open(req, timeout=self.timeout) as resp:
                 raw = resp.read()
                 if not raw:
                     return None
@@ -303,4 +318,4 @@ def _is_localhost(rawurl: str) -> bool:
         host = urlparse(rawurl).hostname or ""
     except Exception:
         return False
-    return host in {"localhost", "127.0.0.1", "::1"} or host.endswith(".localhost")
+    return host in {"localhost", "127.0.0.1", "::1"}

@@ -82,7 +82,7 @@ Content-Type: application/json
 }
 ```
 
-> Some server builds (in particular `keyxx-core-c`) do not support keygen and
+> Some server builds do not support keygen and
 > will return `500`. In that case, generate keys with the reference toolchain
 > and place them on disk before calling `POST /load`.
 

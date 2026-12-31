@@ -52,6 +52,9 @@ const DEFAULT_KEYS = { skb: "file/skb", pkb: "file/pkb", dictb: "file/dictb" } a
 export async function connect(opts: ConnectOptions = {}): Promise<AfheClient> {
   const baseUrl = opts.baseUrl ?? readEnv("AFHE_API_URL") ?? DEFAULT_BASE_URL;
   const insecureTLS = opts.insecureTLS ?? isLocalhost(baseUrl);
+  if (insecureTLS && !isLocalhost(baseUrl)) {
+    throw new Error("TLS verification is required for remote endpoints");
+  }
   const autoLoad = opts.autoLoad ?? true;
 
   const fetchImpl = opts.fetch ?? (await buildFetch(insecureTLS));

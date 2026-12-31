@@ -1,13 +1,13 @@
-# Contributing to @aura/shield-sdk
+# Contributing to @aura/fhe-client
 
 We welcome contributions. This guide covers how to get started.
 
 ## Development Setup
 
 ```bash
-git clone https://github.com/aurafhe/shield-sdk.git
-cd shield-sdk
-npm install
+# From the repository root
+cd clients/typescript
+npm ci --ignore-scripts
 ```
 
 ## Commands
@@ -47,7 +47,7 @@ src/
 
 ## Reporting Issues
 
-- Use [GitHub Issues](https://github.com/aurafhe/shield-sdk/issues)
+- Use the issue tracker for this checkout for non-sensitive reports
 - For security vulnerabilities, see [SECURITY.md](./SECURITY.md)
 
 ## License

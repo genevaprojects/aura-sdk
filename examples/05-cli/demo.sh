@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
 # 05-cli — encrypt, compute, decrypt from the shell.
 #
-# Prerequisite:
-#   npm install -g @aura/fhe-cli
-#   fhe connect --url https://localhost:8443
-
+# Run from this directory after the local CLI setup.
 set -euo pipefail
+fhe() { node ../../clients/cli/bin/fhe.js "$@"; }
 
 echo ">> health"
 fhe health

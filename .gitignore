@@ -50,9 +50,34 @@ file/pkb
 file/dictb
 *.kxxopt
 keys/
-keyxx.sdk/keys/
-keyxx.sdk/opt-dict/
+opt-dict/
+examples/04-browser/build/
 
 # Logs / coverage
 coverage/
 *.log
+
+# Private build outputs and credentials
+*.wasm
+*.so.*
+*.node
+*.a
+*.bin
+*.pdb
+*.key
+*.pem
+*.p12
+*.pfx
+*.zip
+*.7z
+*.tgz
+*.tar
+*.tar.gz
+*.map
+.env.*
+testkeys/
+native/
+private/
+skb
+pkb
+dictb

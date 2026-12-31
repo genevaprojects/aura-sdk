@@ -1,11 +1,16 @@
 # @aura/fhe-client
 
+> **Synthetic inputs only.** The service receives plaintext for encryption and can return decrypted results. Use an isolated test server you control. Use verified TLS for remote connections. These examples require a compatible server and do not establish private key custody or production confidentiality.
+
 TypeScript client for the Aura Fully Homomorphic Encryption coprocessor.
 **Zero dependencies. Isomorphic.** Works in Node 18+, modern browsers, Deno,
 Bun, and Cloudflare Workers.
 
 ```bash
-npm install @aura/fhe-client
+# From a reviewed repository checkout, at its root
+(cd clients/typescript && npm ci --ignore-scripts && npm run build)
+# Install into a separate Node project using the absolute path to the built clients/typescript directory.
+node -e "console.log(typeof require('./clients/typescript').connect)"
 ```
 
 ```ts
@@ -44,10 +49,10 @@ const fhe = await connect({
 })
 ```
 
-For self-signed TLS on **non-localhost** hosts, opt in explicitly:
+Use a valid certificate for remote hosts. The connection helper rejects remote TLS bypass.
 
 ```ts
-const fhe = await connect({ baseUrl: 'https://10.0.0.5:8443', insecureTLS: true })
+const fhe = await connect({ baseUrl: 'https://api.example.com:8443', insecureTLS: false })
 ```
 
 ---

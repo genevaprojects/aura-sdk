@@ -11,6 +11,7 @@
     "node": ">=18.0.0"
   },
   "scripts": {
+    "prepack": "node ../../scripts/check-public.mjs --pack clients/cli",
     "test": "node --test test/*.test.js"
   },
   "keywords": ["fhe", "cli", "homomorphic", "encryption", "aura", "afhe"],

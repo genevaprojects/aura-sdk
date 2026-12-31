@@ -3,8 +3,8 @@
 No code. Just shell.
 
 ```bash
-npm install -g @aura/fhe-cli
-fhe connect --url https://localhost:8443
+# Complete the CLI setup in the root README first.
+node ../../clients/cli/bin/fhe.js connect --url https://localhost:8443
 bash demo.sh
 ```
 

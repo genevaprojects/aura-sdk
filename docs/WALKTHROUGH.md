@@ -1,5 +1,7 @@
 # Walkthrough
 
+> **Synthetic inputs only.** The service receives plaintext for encryption and can return decrypted results. Use an isolated test server you control. Use verified TLS for remote connections. These examples require a compatible server and do not establish private key custody or production confidentiality.
+
 Two questions matter:
 
 1. What is this repo?
@@ -92,7 +94,7 @@ https://localhost:8443
 Health check:
 
 ```bash
-curl -k https://localhost:8443/health
+curl https://localhost:8443/health
 ```
 
 ## Recommended keygen profile

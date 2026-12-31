@@ -1,6 +1,8 @@
 # Quickstart
 
-Five minutes from clone to first decrypted result.
+> **Synthetic inputs only.** The service receives plaintext for encryption and can return decrypted results. Use an isolated test server you control. Use verified TLS for remote connections. These examples require a compatible server and do not establish private key custody or production confidentiality.
+
+Start with a reviewed copy of this repository. Run each setup block from the repository root. The local setup does not require a public package release.
 
 ---
 
@@ -17,7 +19,7 @@ https://localhost:8443
 Health check:
 
 ```bash
-curl -k https://localhost:8443/health
+curl https://localhost:8443/health
 ```
 
 You can also override the URL with `AFHE_API_URL` or a client-specific `baseUrl`
@@ -30,7 +32,10 @@ option.
 ### TypeScript
 
 ```bash
-npm install @aura/fhe-client
+# From a reviewed repository checkout, at its root
+(cd clients/typescript && npm ci --ignore-scripts && npm run build)
+# Install into a separate Node project using the absolute path to the built clients/typescript directory.
+node -e "console.log(typeof require('./clients/typescript').connect)"
 ```
 
 ```ts
@@ -47,7 +52,10 @@ console.log(await fhe.decryptInt(sum)) // "42"
 ### Go
 
 ```bash
-go get github.com/aurafhe/fhe-client/clients/go
+# From a reviewed repository checkout, at its root
+(cd clients/go && go build ./...)
+# The example module uses this local checkout.
+(cd examples/02-hello-fhe-go && go build -o /dev/null .)
 ```
 
 ```go
@@ -61,7 +69,8 @@ pt, _ := c.DecryptInt(ctx, sum)
 ### Python
 
 ```bash
-pip install aura-fhe
+# From a reviewed repository checkout, at its root
+python -m pip install ./clients/python
 ```
 
 ```python
@@ -74,7 +83,11 @@ print(fhe.decrypt_int(fhe.add_int(fhe.encrypt_int(25), fhe.encrypt_int(17))))
 ### CLI
 
 ```bash
-npm install -g @aura/fhe-cli
+# From a reviewed repository checkout, at its root
+(cd clients/typescript && npm ci --ignore-scripts && npm run build)
+(cd clients/cli && npm install --ignore-scripts --no-save --package-lock=false ../typescript)
+fhe() { node clients/cli/bin/fhe.js "$@"; }
+fhe --help
 fhe connect
 fhe enc int 25 > a.ct
 fhe enc int 17 > b.ct
@@ -107,8 +120,7 @@ loading flow.
 ### TLS errors on localhost
 
 The SDK auto-trusts self-signed certificates only for `localhost`. If you point
-at another host, install a valid certificate or opt into insecure TLS
-explicitly.
+at another host, install a valid certificate. The clients reject redirects.
 
 ### Keys not loaded
 

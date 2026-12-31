@@ -29,7 +29,7 @@ func getEnv(k, fallback string) string {
 func newTestClient(t *testing.T) *Client {
 	t.Helper()
 	tr := &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: isLocalhost(baseURL)},
 	}
 	c, err := NewClient(ClientOptions{
 		BaseURL:    baseURL,
@@ -353,7 +353,7 @@ func TestPublicKeyEncrypt(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// New API tests (keyxx-core v6)
+// New API tests (v6)
 // ---------------------------------------------------------------------------
 
 func TestIntArithmeticV6(t *testing.T) {
@@ -515,5 +515,22 @@ func ExampleClient() {
 		c, _ := NewClient(ClientOptions{BaseURL: "https://localhost:8443"})
 		ctx := context.Background()
 		fmt.Println(c.Health(ctx))
+	}
+}
+
+func TestTransportPolicy(t *testing.T) {
+	for _, endpoint := range []string{"http://example.invalid", "https://user@example.invalid"} {
+		if _, err := NewClient(ClientOptions{BaseURL: endpoint}); err == nil {
+			t.Fatal("expected endpoint rejection")
+		}
+	}
+	off := Bool(false)
+	_, err := Connect(context.Background(), ConnectOptions{BaseURL: "https://example.invalid", InsecureTLS: Bool(true), HealthCheck: off, AutoLoad: off})
+	if err == nil {
+		t.Fatal("expected rejection of insecure remote transport")
+	}
+	c, err := NewClient(ClientOptions{BaseURL: "https://example.invalid"})
+	if err != nil || c.httpClient.CheckRedirect(nil, nil) == nil {
+		t.Fatal("redirect policy missing")
 	}
 }

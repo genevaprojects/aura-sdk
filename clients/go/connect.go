@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"strings"
 	"time"
 )
 
@@ -129,6 +128,5 @@ func isLocalhost(rawURL string) bool {
 	host := u.Hostname()
 	return host == "localhost" ||
 		host == "127.0.0.1" ||
-		host == "::1" ||
-		strings.HasSuffix(host, ".localhost")
+		host == "::1"
 }

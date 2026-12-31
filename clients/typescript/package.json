@@ -18,10 +18,11 @@
     "node": ">=18.0.0"
   },
   "scripts": {
+    "prepack": "node ../../scripts/check-public.mjs --pack clients/typescript",
     "build": "tsc",
     "dev": "tsc --watch",
     "test": "jest",
-    "lint": "eslint src --ext .ts",
+    "lint": "node ../../scripts/check-public.mjs && eslint src --ext .ts",
     "prepublishOnly": "npm run build"
   },
   "keywords": [

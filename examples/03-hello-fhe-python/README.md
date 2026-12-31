@@ -1,7 +1,7 @@
 # 03 — Hello FHE (Python)
 
 ```bash
-pip install aura-fhe
+python -m pip install ../../clients/python
 python hello.py
 ```
 

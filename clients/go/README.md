@@ -1,10 +1,15 @@
 # aura-fhe — Go client
 
+> **Synthetic inputs only.** The service receives plaintext for encryption and can return decrypted results. Use an isolated test server you control. Use verified TLS for remote connections. These examples require a compatible server and do not establish private key custody or production confidentiality.
+
 Standard library only. Works against any server that speaks the Aura FHE
 protocol (`docs/PROTOCOL.md`).
 
 ```bash
-go get github.com/aurafhe/fhe-client/clients/go
+# From a reviewed repository checkout, at its root
+(cd clients/go && go build ./...)
+# The example module uses this local checkout.
+(cd examples/02-hello-fhe-go && go build -o /dev/null .)
 ```
 
 ```go
@@ -38,7 +43,7 @@ func main() {
 | Option | Default | Notes |
 |---|---|---|
 | `BaseURL` | `$AFHE_API_URL` or `https://localhost:8443` | Server URL |
-| `InsecureTLS` | `true` iff host is localhost | Pass `afhe.Bool(true)` to force on other hosts |
+| `InsecureTLS` | `true` iff host is localhost | Localhost only |
 | `AutoLoad` | `true` | Server-side `POST /load` with the standard key paths |
 | `Keys` | `file/skb` / `file/pkb` / `file/dictb` | Override individual paths |
 | `HealthCheck` | `true` | Probe `GET /health` before returning |
@@ -50,12 +55,9 @@ func main() {
 If `Connect` is too magical, build the client by hand:
 
 ```go
-tr := &http.Transport{
-    TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-}
 c, _ := afhe.NewClient(afhe.ClientOptions{
     BaseURL:    "https://api.example.com:8443",
-    HTTPClient: &http.Client{Transport: tr, Timeout: 30 * time.Second},
+    HTTPClient: &http.Client{Timeout: 30 * time.Second},
 })
 c.Load(ctx, afhe.LoadOptions{SKB: "/etc/afhe/skb", PKB: "/etc/afhe/pkb", DictB: "/etc/afhe/dictb"})
 ```

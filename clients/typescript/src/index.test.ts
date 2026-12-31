@@ -1,4 +1,4 @@
-import { AfheClient, AfheApiError } from './index'
+import { connect, AfheClient, AfheApiError } from './index'
 import type { Ciphertext } from './index'
 
 // ---------------------------------------------------------------------------
@@ -42,6 +42,23 @@ function mockEmptyOk() {
 
 describe('AfheClient — constructor', () => {
   beforeEach(() => mockFetch.mockReset())
+
+  test('requires HTTPS and rejects embedded credentials', () => {
+    for (const baseUrl of ['http://example.invalid', 'https://user@example.invalid']) {
+      expect(() => new AfheClient({baseUrl})).toThrow('HTTPS')
+    }
+  })
+
+  test('rejects remote TLS bypass before contacting the server', async () => {
+    await expect(connect({baseUrl: 'https://example.invalid', insecureTLS: true})).rejects.toThrow('TLS verification')
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  test('does not follow redirects', async () => {
+    mockOk({status: 'ok'})
+    await new AfheClient({baseUrl: 'https://example.invalid'}).health()
+    expect(mockFetch.mock.calls[0][1].redirect).toBe('error')
+  })
 
   test('requires baseUrl', () => {
     expect(() => new AfheClient({ baseUrl: '' })).toThrow('baseUrl is required')

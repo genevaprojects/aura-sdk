@@ -53,7 +53,7 @@ Compute (any operation listed by 'fhe functions'):
 
 Global flags (override the saved config):
   --url URL          Server base URL (default: $AFHE_API_URL or https://localhost:8443)
-  --insecure         Accept self-signed TLS (auto-on for localhost)
+  --insecure         Localhost only (auto-on for localhost)
   --no-autoload      Don't auto-load keys
   --quiet            Print result only, no trailing newline
   --help, -h         Show this help
@@ -116,8 +116,11 @@ async function main() {
 
 async function cmdConnect(flags) {
   const cfg = await loadConfig();
-  if (flags.url) cfg.baseUrl = flags.url;
-  if (flags.insecure) cfg.insecureTLS = true;
+  if (flags.url && flags.url !== cfg.baseUrl) {
+    cfg.baseUrl = flags.url;
+    delete cfg.insecureTLS;
+  }
+  if (flags.insecureTLS) cfg.insecureTLS = true;
   if (flags["keys-dir"]) {
     cfg.keys = {
       skb:   join(flags["keys-dir"], "skb"),
@@ -127,7 +130,7 @@ async function cmdConnect(flags) {
   }
 
   // Verify the connection works with the new settings.
-  const client = await connectFrom({ ...flags, ...stripUndef(cfg) });
+  const client = await connectFrom({ ...flags, ...stripUndef(cfg) }, cfg);
   await client.health();
   await saveConfig(cfg);
 
@@ -260,8 +263,8 @@ function parseArgs(argv) {
   return { flags, positional };
 }
 
-async function connectFrom(flags) {
-  const cfg = await loadConfig();
+async function connectFrom(flags, settings) {
+  const cfg = settings ?? await loadConfig();
   const opts = {
     baseUrl: flags.url ?? cfg.baseUrl,
     insecureTLS: flags.insecureTLS ?? cfg.insecureTLS,

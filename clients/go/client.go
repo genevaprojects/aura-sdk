@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"time"
 )
 
@@ -121,6 +122,10 @@ func NewClient(opts ClientOptions) (*Client, error) {
 	if opts.BaseURL == "" {
 		return nil, fmt.Errorf("afhe: BaseURL is required")
 	}
+	u, err := url.Parse(opts.BaseURL)
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
+		return nil, fmt.Errorf("afhe: use an HTTPS endpoint without credentials, query or fragment")
+	}
 	c := &Client{
 		baseURL: opts.BaseURL,
 		headers: map[string]string{
@@ -128,12 +133,16 @@ func NewClient(opts ClientOptions) (*Client, error) {
 		},
 	}
 	if opts.HTTPClient != nil {
-		c.httpClient = opts.HTTPClient
+		if tr, ok := opts.HTTPClient.Transport.(*http.Transport); ok && tr != nil && tr.TLSClientConfig != nil && tr.TLSClientConfig.InsecureSkipVerify && !isLocalhost(opts.BaseURL) {
+			return nil, fmt.Errorf("afhe: TLS verification is required for remote endpoints")
+		}
+		c.httpClient = &http.Client{Transport: opts.HTTPClient.Transport, Timeout: opts.HTTPClient.Timeout, Jar: opts.HTTPClient.Jar}
 	} else {
 		c.httpClient = &http.Client{
 			Timeout: 120 * time.Second,
 		}
 	}
+	c.httpClient.CheckRedirect = func(*http.Request, []*http.Request) error { return fmt.Errorf("afhe: redirects disabled") }
 	for k, v := range opts.ExtraHeaders {
 		c.headers[k] = v
 	}
@@ -226,7 +235,7 @@ func (c *Client) Init(ctx context.Context) (map[string]bool, error) {
 }
 
 // Keygen requests key generation.
-// NOTE: keyxx-core-c does not support key generation; this will return a 500 error.
+// NOTE: Some server builds do not support key generation; this will return a 500 error.
 func (c *Client) Keygen(ctx context.Context, opts KeygenOptions) (*KeygenResult, error) {
 	var out KeygenResult
 	err := c.do(ctx, "POST", "/keygen", opts, &out)
@@ -282,7 +291,7 @@ func (c *Client) Call(ctx context.Context, fn string, args []string) (string, er
 }
 
 // Verify requests signature verification.
-// NOTE: keyxx-core-c does not support signing; this will return a 500 error.
+// NOTE: Some server builds do not support signing; this will return a 500 error.
 func (c *Client) Verify(ctx context.Context, input, sign string) (bool, error) {
 	var out VerifyResult
 	err := c.do(ctx, "POST", "/verify", map[string]any{

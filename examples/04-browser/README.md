@@ -1,21 +1,12 @@
-# 04 — Browser demo
+# 04 — Browser test
 
-A single-file HTML demo that connects to the coprocessor straight from the
-browser. Plaintext values are typed into the page; only ciphertext leaves the
-page.
+**Synthetic inputs only.** The service receives plaintext for encryption and can return decrypted results. Use an isolated test server you control. Use verified TLS for remote connections. These examples require a compatible server and do not establish private key custody or production confidentiality.
+
+Run from the repository root. Serve only the example folder. Use a trusted certificate and allow the test origin on your own server.
 
 ```bash
-# 1. Start the coprocessor on https://localhost:8443
-# 2. Serve this directory:
-npx serve .
-# 3. Open http://localhost:3000 in your browser (or whatever port serve picked).
+(cd clients/typescript && npm ci --ignore-scripts && ./node_modules/.bin/tsc --module ES2020 --moduleResolution node --declaration false --outDir ../../examples/04-browser/build)
+python -m http.server 3000 --bind 127.0.0.1 --directory examples/04-browser
 ```
 
-Notes:
-
-- The browser cannot accept self-signed certificates without a manual click-through
-  in chrome://settings. Either install a real cert on the coprocessor or visit
-  `https://localhost:8443/health` first and accept the warning.
-- The ESM import resolves to `https://esm.sh/@aura/fhe-client@0.3.0`. To use a
-  locally built version, run `npm install && npm run build` inside
-  `clients/typescript/` and import from the local `dist/`.
+Open http://127.0.0.1:3000. This example uses local JavaScript without a package CDN. A server with compatible keys must be ready before connecting.

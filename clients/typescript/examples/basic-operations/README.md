@@ -14,7 +14,7 @@ Demonstrates encrypt, compute, and decrypt using the AfheClient.
 ```bash
 # Start the Aura FHE service first, then:
 npm install
-NODE_TLS_REJECT_UNAUTHORIZED=0 npx tsx examples/basic-operations/index.ts
+npx tsx examples/basic-operations/index.ts
 ```
 
 ## Expected Output

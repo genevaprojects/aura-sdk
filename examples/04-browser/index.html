@@ -19,9 +19,7 @@
 <body>
   <h1>Aura FHE — in-browser demo</h1>
   <p>
-    Encrypt two integers locally, send only ciphertext over HTTPS to the
-    coprocessor, ask it to add them, and decrypt the result. The server
-    never sees the plaintext values.
+    Synthetic values only. The server receives both numbers in plaintext over HTTPS, performs encryption and addition, and returns a decrypted result.
   </p>
 
   <fieldset>
@@ -42,26 +40,35 @@
     <pre id="trace"></pre>
   </fieldset>
 
+  <script type="importmap">
+    {"imports":{"./build/index":"./build/index.js","./build/connect":"./build/connect.js"}}
+  </script>
   <script type="module">
-    // Pulled from the bundled ESM build of @aura/fhe-client.
-    // Build locally with `cd clients/typescript && npm install && npm run build`
-    // or point at the published CDN: https://esm.sh/@aura/fhe-client
-    import { connect } from "https://esm.sh/@aura/fhe-client@0.3.0";
+    import { connect } from "./build/index.js";
 
     const $ = (id) => document.getElementById(id);
     let fhe = null;
 
     $("connect").addEventListener("click", async () => {
+      $("opsFieldset").disabled = true;
+      $("connect").disabled = true;
+      $("url").disabled = true;
       $("status").textContent = "connecting…";
       $("status").className = "";
       try {
-        fhe = await connect({ baseUrl: $("url").value });
-        $("status").textContent = "connected — keys loaded.";
+        const url = new URL($("url").value);
+        if (url.protocol !== "https:" || url.username || url.password || url.href !== url.origin + "/") {
+          throw new Error("Enter a trusted HTTPS origin.");
+        }
+        fhe = await connect({ baseUrl: url.origin, autoLoad: false });
+        $("status").textContent = "Connected to " + url.origin;
         $("status").className = "ok";
         $("opsFieldset").disabled = false;
       } catch (e) {
         $("status").textContent = `error: ${e.message}`;
         $("status").className = "err";
+        $("url").disabled = false;
+        $("connect").disabled = false;
       }
     });
 

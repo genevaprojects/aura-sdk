@@ -2,7 +2,7 @@
 
 ## Reporting Vulnerabilities
 
-If you discover a security vulnerability in @aura/shield-sdk, please report it responsibly.
+If you discover a security vulnerability in @aura/fhe-client, please report it responsibly.
 
 **DO NOT open a public GitHub issue for security vulnerabilities.**
 
@@ -25,7 +25,7 @@ We will acknowledge receipt within 48 hours and provide a timeline for resolutio
 
 ## Security Considerations
 
-- All communication with the Aura service uses HTTPS (TLS 1.2 minimum)
+- Use trusted HTTPS endpoints. Custom fetch implementations must also enforce certificate checks and reject redirects.
 - The SDK itself performs no local cryptographic operations — all encryption and computation happens server-side
 - Never expose secret key blocks (SKB) on untrusted networks
 - Use real TLS certificates in production; the default self-signed certificate is for development only

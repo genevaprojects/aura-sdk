@@ -123,7 +123,11 @@ export class AfheClient {
 
   constructor(opts: AfheClientOptions) {
     if (!opts.baseUrl) throw new Error("AfheClient: baseUrl is required");
-    this.baseUrl = opts.baseUrl.replace(/\/+$/, "");
+    const endpoint = new URL(opts.baseUrl);
+    if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+      throw new Error("Use an HTTPS endpoint without credentials, query or fragment");
+    }
+    this.baseUrl = endpoint.href.replace(/\/+$/, "");
     this.fetchImpl = opts.fetch ?? globalThis.fetch.bind(globalThis);
     this.defaultHeaders = opts.headers ?? {};
     this.defaultSignal = opts.signal;
@@ -188,6 +192,7 @@ export class AfheClient {
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: combinedSignal,
+        redirect: "error",
       });
 
       const text = await res.text();

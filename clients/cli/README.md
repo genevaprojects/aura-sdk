@@ -1,9 +1,15 @@
 # @aura/fhe-cli
 
+> **Synthetic inputs only.** The service receives plaintext for encryption and can return decrypted results. Use an isolated test server you control. Use verified TLS for remote connections. These examples require a compatible server and do not establish private key custody or production confidentiality.
+
 Shell access to the Aura FHE coprocessor.
 
 ```bash
-npm install -g @aura/fhe-cli
+# From a reviewed repository checkout, at its root
+(cd clients/typescript && npm ci --ignore-scripts && npm run build)
+(cd clients/cli && npm install --ignore-scripts --no-save --package-lock=false ../typescript)
+fhe() { node clients/cli/bin/fhe.js "$@"; }
+fhe --help
 ```
 
 ```bash
